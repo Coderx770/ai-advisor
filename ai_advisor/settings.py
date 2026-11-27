@@ -1,36 +1,44 @@
+
 """
 Django settings for AI Advisor & Mobile Setup project.
 """
+
 import os
 from pathlib import Path
 
-# Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Optional: load variables from .env in project root if python-dotenv is installed
-env_path = BASE_DIR / ".env"
-if env_path.exists():
-    try:
-        from dotenv import load_dotenv
-        load_dotenv(env_path)
-    except ImportError:
-        pass
+# Load environment variables from .env (local development)
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR / ".env")
+except ImportError:
+    pass
 
-# SECURITY WARNING: keep the secret key used in production secret!
+
+# Security Settings
+
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
-    "django-insecure-ai-mobile-advisor-2026-college-project",
+    "django-insecure-ai-mobile-advisor-2026-college-project"
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [
+    ".onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 
-# Gemini API key for real-time recommendations, accessories & AI agent
+
+# Gemini API Configuration
+
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
-# Application definition
+
+# Application Definition
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -41,6 +49,7 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "advisor",
 ]
+
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -53,7 +62,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+
 ROOT_URLCONF = "ai_advisor.urls"
+
+
+# Templates
 
 TEMPLATES = [
     {
@@ -71,9 +84,12 @@ TEMPLATES = [
     },
 ]
 
+
 WSGI_APPLICATION = "ai_advisor.wsgi.application"
 
-# Database — using SQLite (works automatically locally and on deployment)
+
+# Database Configuration (SQLite)
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -81,33 +97,56 @@ DATABASES = {
     }
 }
 
-# Password validation
+
+# Password Validation
+
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"
+    },
 ]
 
+
 # Internationalization
+
 LANGUAGE_CODE = "en-us"
+
 TIME_ZONE = "Asia/Kolkata"
+
 USE_I18N = True
+
 USE_TZ = True
 
-# Auth redirects
+
+# Authentication Redirects
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
-# Static files (CSS, JavaScript, Images)
+
+# Static Files
+
 STATIC_URL = "/static/"
+
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# WhiteNoise storage
+
+# WhiteNoise Configuration
+
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -117,5 +156,7 @@ STORAGES = {
     },
 }
 
-# Default primary key field type
+
+# Default Primary Key
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

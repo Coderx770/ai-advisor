@@ -1,0 +1,5 @@
+Django
+gunicorn
+whitenoise
+google-generativeai
+python-dotenv
