@@ -1,5 +1,6 @@
+
 Django
 gunicorn
 whitenoise
-google-generativeai
+google-genai
 python-dotenv
