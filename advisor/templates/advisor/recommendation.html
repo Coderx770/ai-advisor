@@ -1,0 +1,220 @@
+{% load static %}
+{% load advisor_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Recommendation — AI Advisor & Mobile Setup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg py-2">
+            <div class="container">
+                <a href="{% url 'home' %}" class="brand-logo">
+                    <span class="logo-badge"><i class="bi bi-cpu-fill"></i></span>
+                    <span>AI Advisor & <span class="highlight">Mobile Setup</span></span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
+                        <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+                        <li class="nav-item"><a href="{% url 'recommendation' %}" class="nav-link active">Mobile Recommendation</a></li>
+                        <li class="nav-item"><a href="{% url 'accessories' %}" class="nav-link">Accessories</a></li>
+                        <li class="nav-item"><a href="{% url 'ai_agent' %}" class="nav-link">AI Mobile Agent</a></li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item ms-lg-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'logout' %}" class="nav-link text-danger">Logout</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item ms-lg-2"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                            <li class="nav-item"><a href="{% url 'signup' %}" class="btn-main py-2 px-3">Get Started</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content (Centered vertically when form-only, normal top-aligned when results appear) -->
+    <main class="container py-4 {% if not has_searched %}d-flex flex-column justify-content-center{% endif %}">
+
+        <!-- Search & Filter Form -->
+        <section class="row justify-content-center {% if has_searched %}mb-5{% endif %}">
+            <div class="col-lg-8">
+                <div class="clean-card p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="icon-box mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                            <i class="bi bi-sliders"></i>
+                        </div>
+                        <div>
+                            <h1 class="h4 fw-bold mb-0">Mobile Recommendation</h1>
+                            <span class="small text-secondary">Enter your budget, workload, and chipset preference to rank matching phones</span>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{% url 'recommendation' %}">
+                        {% csrf_token %}
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="budgetInput">Your Budget (₹)</label>
+                                <input type="number" class="form-control" name="budget" id="budgetInput"
+                                       placeholder="e.g. 20000"
+                                       value="{{ budget }}" min="5000" max="200000" required>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <span class="budget-chip" onclick="setBudget(12000)">₹12k</span>
+                                    <span class="budget-chip" onclick="setBudget(20000)">₹20k</span>
+                                    <span class="budget-chip" onclick="setBudget(25000)">₹25k</span>
+                                    <span class="budget-chip" onclick="setBudget(40000)">₹40k</span>
+                                    <span class="budget-chip" onclick="setBudget(65000)">₹65k</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="usageSelect">Primary Usage Type</label>
+                                <select class="form-select" name="usage" id="usageSelect">
+                                    <option value="gaming" {% if usage == 'gaming' %}selected{% endif %}>Gaming & High FPS</option>
+                                    <option value="camera" {% if usage == 'camera' %}selected{% endif %}>Camera & Photography</option>
+                                    <option value="battery" {% if usage == 'battery' %}selected{% endif %}>Battery Endurance</option>
+                                    <option value="business" {% if usage == 'business' %}selected{% endif %}>Business & Productivity</option>
+                                    <option value="general" {% if usage == 'general' %}selected{% endif %}>General Everyday Use</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" for="processorSelect">Processor Preference</label>
+                            <select class="form-select" name="processor" id="processorSelect">
+                                <option value="any" {% if processor == 'any' %}selected{% endif %}>Any Processor (Best Overall Value)</option>
+                                <option value="snapdragon" {% if processor == 'snapdragon' %}selected{% endif %}>Qualcomm Snapdragon</option>
+                                <option value="dimensity" {% if processor == 'dimensity' %}selected{% endif %}>MediaTek Dimensity</option>
+                                <option value="exynos" {% if processor == 'exynos' %}selected{% endif %}>Samsung Exynos</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-main w-100 py-3">
+                            <i class="bi bi-search"></i> Find Best Phones
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results / No-Match States -->
+        {% if has_searched and mobiles %}
+            <section class="mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                    <div>
+                        <span class="text-uppercase fw-bold small text-primary" style="letter-spacing: 0.06em;">Top Matches</span>
+                        <h2 class="h4 fw-bold mb-0">Recommended Smartphones</h2>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fs-6">
+                        Budget Ceiling: ₹{{ budget|format_inr }}
+                    </span>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    {% for phone in mobiles %}
+                    <div class="col">
+                        <div class="clean-card h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <span class="badge bg-light text-primary border text-uppercase fw-bold">
+                                        {{ phone.brand }}
+                                    </span>
+                                    <span class="rank-pill">#{{ forloop.counter }}</span>
+                                </div>
+
+                                <h3 class="h5 fw-bold mb-1">{{ phone.name }}</h3>
+                                <div class="fs-4 text-success mb-3" style="font-weight: 800;">
+                                    ₹{{ phone.price|format_inr }}
+                                </div>
+
+                                <ul class="spec-list mb-3">
+                                    <li>Processor <span>{{ phone.processor }}</span></li>
+                                    <li>RAM / Storage <span>{{ phone.ram }}GB / {{ phone.storage }}GB</span></li>
+                                    <li>Battery <span>{{ phone.battery }}mAh</span></li>
+                                    <li>Camera <span>{{ phone.camera }}MP</span></li>
+                                    <li>Display <span>{{ phone.display }}</span></li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small text-secondary mb-1">
+                                    <span>Match Score</span>
+                                    <span class="fw-bold text-dark">{{ phone.score|score_percent }}%</span>
+                                </div>
+                                <div class="match-bar mb-3">
+                                    <div class="match-fill" data-width="{{ phone.score|score_percent }}"></div>
+                                </div>
+
+                                <a href="{% url 'accessories' %}?mobile_name={{ phone.name|urlencode }}&mobile_price={{ phone.price }}&total_budget={{ budget }}"
+                                   class="btn-emerald w-100">
+                                    <i class="bi bi-bag-plus"></i> Select & Setup Accessories
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        {% elif has_searched %}
+            <section class="clean-card text-center py-5">
+                <div class="icon-box mx-auto" style="background: linear-gradient(135deg, #f43f5e, #f59e0b);">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+                <h2 class="h5 fw-bold text-danger">No Phones Found Under ₹{{ budget|format_inr }}</h2>
+                <p class="text-secondary mb-0">Try selecting a higher budget tier or setting Processor Preference to "Any Processor".</p>
+            </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer mt-auto">
+        <div class="container">
+            <div class="row g-4 text-start align-items-start">
+                <div class="col-md-7">
+                    <div class="fw-bold text-white mb-1">AI Advisor & Mobile Setup</div>
+                    <p class="small mb-0" style="color: #cbd5e1; max-width: 520px;">
+                        An intelligent smartphone and accessory recommendation platform designed to help users match the best hardware to their budget and workload.
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end">
+                    <div class="fw-bold text-white mb-1">Contact</div>
+                    <p class="small mb-1" style="color: #cbd5e1;">
+                        <i class="bi bi-envelope me-1"></i> support@aiadvisor.local
+                    </p>
+                    <p class="small mb-0" style="color: #94a3b8;">
+                        <i class="bi bi-geo-alt me-1"></i> Navi Mumbai, Maharashtra
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function setBudget(amount) {
+        document.getElementById('budgetInput').value = amount;
+    }
+    document.querySelectorAll('.match-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+    });
+    </script>
+</body>
+</html>

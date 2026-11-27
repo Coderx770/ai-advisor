@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Advisor & Mobile Setup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=6">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg py-2">
+            <div class="container">
+                <a href="{% url 'home' %}" class="brand-logo">
+                    <span class="logo-badge"><i class="bi bi-phone"></i></span>
+                    <span>AI Advisor & <span class="highlight">Mobile Setup</span></span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
+                        <li class="nav-item"><a href="{% url 'home' %}" class="nav-link active">Home</a></li>
+                        <li class="nav-item"><a href="{% url 'recommendation' %}" class="nav-link">Mobile Recommendation</a></li>
+                        <li class="nav-item"><a href="{% url 'accessories' %}" class="nav-link">Accessories</a></li>
+                        <li class="nav-item"><a href="{% url 'ai_agent' %}" class="nav-link">AI Mobile Agent</a></li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item ms-lg-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'logout' %}" class="nav-link text-danger">Logout</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item ms-lg-2"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                            <li class="nav-item"><a href="{% url 'signup' %}" class="btn-main py-2 px-3">Sign Up</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+
+        <!-- Split Hero Section with Visual Setup Card -->
+        <section class="hero-section text-start p-4 p-md-5 mb-5">
+            <div class="row align-items-center g-4">
+                <!-- Left: Simple Text & Buttons -->
+                <div class="col-lg-7">
+                    <span class="hero-tag">Smart Phone & Gear Guide</span>
+                    <h1 class="mb-3">Pick the Best Phone & Accessories in Minutes</h1>
+                    <p class="subtitle ms-0 mb-4">
+                        Tell us your budget and how you use your phone. We will show you the top phones, match essential accessories with your leftover money, and answer any questions.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="{% url 'recommendation' %}" class="btn-main">
+                            <i class="bi bi-search"></i> Find a Phone
+                        </a>
+                        <a href="{% url 'accessories' %}" class="btn-outline">
+                            <i class="bi bi-bag-check"></i> Add Accessories
+                        </a>
+                        <a href="{% url 'ai_agent' %}" class="btn-outline">
+                            <i class="bi bi-chat-dots"></i> Ask AI
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Visual Setup Preview Card (No external image needed) -->
+                <div class="col-lg-5">
+                    <div class="hero-visual">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="small fw-bold text-uppercase" style="letter-spacing: 0.05em; opacity: 0.85;">Example Setup</span>
+                            <span class="badge bg-light text-primary rounded-pill px-3 py-1 fw-bold">Total: ₹25,000</span>
+                        </div>
+
+                        <div class="mock-pill">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="mock-icon"><i class="bi bi-phone-fill"></i></span>
+                                <div>
+                                    <div class="fw-bold small">Top Rated 5G Smartphone</div>
+                                    <div style="font-size: 0.78rem; opacity: 0.85;">120Hz Display &bull; 5000mAh Battery</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold small">₹21,999</span>
+                        </div>
+
+                        <div class="mock-pill">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="mock-icon text-success"><i class="bi bi-shield-check"></i></span>
+                                <div>
+                                    <div class="fw-bold small">Case + Tempered Glass</div>
+                                    <div style="font-size: 0.78rem; opacity: 0.85;">Full drop & scratch protection</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold small">₹699</span>
+                        </div>
+
+                        <div class="mock-pill">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="mock-icon text-danger"><i class="bi bi-headphones"></i></span>
+                                <div>
+                                    <div class="fw-bold small">Wireless Earbuds + Charger</div>
+                                    <div style="font-size: 0.78rem; opacity: 0.85;">Fits inside remaining balance</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold small">₹2,199</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 Simple Feature Cards -->
+        <section class="mb-5">
+            <h2 class="h4 fw-bold mb-1">What You Can Do Here</h2>
+            <p class="text-secondary small mb-4">Three easy tools to help you buy with confidence.</p>
+
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col">
+                    <div class="clean-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="icon-box"><i class="bi bi-phone"></i></div>
+                            <h3>1. Find the Best Phone</h3>
+                            <p>
+                                Enter your budget and pick what matters most—gaming, camera, or battery life. Get a clear list of the best phones that fit your price.
+                            </p>
+                        </div>
+                        <a href="{% url 'recommendation' %}" class="btn-main w-100 mt-4">
+                            Start Phone Search <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="clean-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="icon-box"><i class="bi bi-bag-plus"></i></div>
+                            <h3>2. Pick Your Accessories</h3>
+                            <p>
+                                Use the money left over after choosing your phone to add covers, screen guards, chargers, and earphones without going over budget.
+                            </p>
+                        </div>
+                        <a href="{% url 'accessories' %}" class="btn-emerald w-100 mt-4">
+                            Choose Accessories <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="clean-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="icon-box"><i class="bi bi-chat-square-text"></i></div>
+                            <h3>3. Ask the AI Helper</h3>
+                            <p>
+                                Not sure which phone is better? Chat with our AI assistant to compare two phones, check gaming speed, or ask simple buying questions.
+                            </p>
+                        </div>
+                        <a href="{% url 'ai_agent' %}" class="btn-main w-100 mt-4" style="background: linear-gradient(135deg, var(--rose), #e11d48);">
+                            Chat with AI <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simple 3-Step Guide -->
+        <section class="clean-card mb-4">
+            <h2 class="h5 fw-bold mb-1">How It Works</h2>
+            <p class="text-secondary small mb-4">Get your complete mobile setup in 3 simple steps:</p>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                <div class="col">
+                    <div class="step-item">
+                        <span class="step-num">1</span>
+                        <h4 class="h6 fw-bold mb-1">Enter Your Budget</h4>
+                        <p class="text-secondary small mb-0">Choose how much you want to spend and what you use your phone for.</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="step-item">
+                        <span class="step-num">2</span>
+                        <h4 class="h6 fw-bold mb-1">Select a Phone & Gear</h4>
+                        <p class="text-secondary small mb-0">Pick your favorite phone and bundle useful accessories with the leftover money.</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="step-item">
+                        <span class="step-num">3</span>
+                        <h4 class="h6 fw-bold mb-1">Ask AI If Unsure</h4>
+                        <p class="text-secondary small mb-0">Still deciding? Ask our AI Mobile Agent for quick advice before you buy.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (About & Contact Only) -->
+    <footer class="site-footer mt-auto">
+        <div class="container">
+            <div class="row g-4 text-start align-items-start">
+                <div class="col-md-7">
+                    <div class="fw-bold text-white mb-1">AI Advisor & Mobile Setup</div>
+                    <p class="small mb-0" style="color: #cbd5e1; max-width: 520px;">
+                        An intelligent smartphone and accessory recommendation platform designed to help users match the best hardware to their budget and workload.
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end">
+                    <div class="fw-bold text-white mb-1">Contact</div>
+                    <p class="small mb-1" style="color: #cbd5e1;">
+                        <i class="bi bi-envelope me-1"></i> support@aiadvisor.local
+                    </p>
+                    <p class="small mb-0" style="color: #94a3b8;">
+                        <i class="bi bi-geo-alt me-1"></i> Navi Mumbai, Maharashtra
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mobile Agent — AI Advisor & Mobile Setup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=12">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg py-2">
+            <div class="container">
+                <a href="{% url 'home' %}" class="brand-logo">
+                    <span class="logo-badge"><i class="bi bi-cpu-fill"></i></span>
+                    <span>AI Advisor & <span class="highlight">Mobile Setup</span></span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
+                        <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+                        <li class="nav-item"><a href="{% url 'recommendation' %}" class="nav-link">Mobile Recommendation</a></li>
+                        <li class="nav-item"><a href="{% url 'accessories' %}" class="nav-link">Accessories</a></li>
+                        <li class="nav-item"><a href="{% url 'ai_agent' %}" class="nav-link active">AI Mobile Agent</a></li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item ms-lg-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'logout' %}" class="nav-link text-danger">Logout</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item ms-lg-2"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                            <li class="nav-item"><a href="{% url 'signup' %}" class="btn-main py-2 px-3">Get Started</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        <div class="row g-4 align-items-stretch">
+
+            <!-- Left Sidebar: Quick Prompts & Scope Notice -->
+            <div class="col-lg-4">
+                <div class="clean-card h-100 d-flex flex-column justify-content-between" style="border-top-color: var(--indigo);">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="icon-box mb-0" style="width: 38px; height: 38px; font-size: 1.05rem;">
+                                <i class="bi bi-lightning-charge"></i>
+                            </div>
+                            <h2 class="h6 fw-bold mb-0 text-uppercase" style="letter-spacing: 0.04em;">Quick Questions</h2>
+                        </div>
+
+                        <button type="button" class="quick-prompt-btn" onclick="askQuestion('Best gaming phone under 20000?')">
+                            <i class="bi bi-controller text-primary"></i> Best gaming phone under ₹20k?
+                        </button>
+                        <button type="button" class="quick-prompt-btn" onclick="askQuestion('Best camera phone under 25000?')">
+                            <i class="bi bi-camera text-success"></i> Best camera phone under ₹25k?
+                        </button>
+                        <button type="button" class="quick-prompt-btn" onclick="askQuestion('Best battery phone?')">
+                            <i class="bi bi-battery-charging text-warning"></i> Best battery backup phone?
+                        </button>
+                        <button type="button" class="quick-prompt-btn" onclick="askQuestion('5G phones under 15000?')">
+                            <i class="bi bi-reception-4 text-info"></i> 5G phones under ₹15k?
+                        </button>
+                        <button type="button" class="quick-prompt-btn" onclick="askQuestion('Snapdragon vs Dimensity?')">
+                            <i class="bi bi-cpu text-danger"></i> Snapdragon vs Dimensity?
+                        </button>
+                        <button type="button" class="quick-prompt-btn mb-0" onclick="askQuestion('What accessories should I buy?')">
+                            <i class="bi bi-bag-check text-primary"></i> Essential accessories list?
+                        </button>
+                    </div>
+
+                    <div class="p-3 rounded-3 mt-4" style="background: #fffbeb; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        <div class="fw-bold small text-warning-emphasis mb-1">
+                            <i class="bi bi-info-circle me-1"></i> Mobile-Only Assistant
+                        </div>
+                        <p class="small text-secondary mb-0" style="font-size: 0.8rem;">
+                            Specialized strictly for smartphones, chipsets, cameras, battery endurance, and mobile accessories.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Main Chat Area -->
+            <div class="col-lg-8">
+                <div class="clean-card h-100 d-flex flex-column justify-content-between p-4" style="border-top-color: var(--rose);">
+                    <!-- Chat Header -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box mb-0" style="width: 44px; height: 44px; background: linear-gradient(135deg, var(--rose), var(--amber));">
+                                <i class="bi bi-stars"></i>
+                            </div>
+                            <div>
+                                <h1 class="h5 fw-bold mb-0">AI Mobile Advisor</h1>
+                                <span class="small text-secondary">Ask about phones, processors, cameras, battery, and accessories</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                            <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Live AI
+                        </span>
+                    </div>
+
+                    <!-- Chat Messages Box -->
+                    <div class="chat-window mb-3" id="chatMessages">
+                        <div class="chat-row bot">
+                            <div class="chat-bubble">
+                                Hello! I am your live AI Mobile Advisor.<br>
+                                Tell me your budget or pick a quick question on the left to get real-time phone and accessory advice:
+                                <ul class="mb-0 mt-2 ps-3 small">
+                                    <li>Best gaming phone under ₹20k</li>
+                                    <li>Best camera phone under ₹25k</li>
+                                    <li>5G smartphones under ₹15k</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Form -->
+                    <div>
+                        <div class="input-group">
+                            <input type="text" class="form-control py-3" id="userInput"
+                                   placeholder="Type your smartphone or accessory question..."
+                                   onkeydown="if(event.key==='Enter')sendMessage()">
+                            <button class="btn-main px-4" type="button" id="sendBtn" onclick="sendMessage()">
+                                Send <i class="bi bi-send ms-1"></i>
+                            </button>
+                        </div>
+                        <div class="text-center small text-secondary mt-2" style="font-size: 0.76rem;">
+                            AI Mobile Advisor focuses strictly on smartphones, processors, cameras, battery, and accessories.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer (About & Contact Only) -->
+    <footer class="site-footer mt-auto">
+        <div class="container">
+            <div class="row g-4 text-start align-items-start">
+                <div class="col-md-7">
+                    <div class="fw-bold text-white mb-1">AI Advisor & Mobile Setup</div>
+                    <p class="small mb-0" style="color: #cbd5e1; max-width: 520px;">
+                        An intelligent smartphone and accessory recommendation platform designed to help users match the best hardware to their budget and workload.
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end">
+                    <div class="fw-bold text-white mb-1">Contact</div>
+                    <p class="small mb-1" style="color: #cbd5e1;">
+                        <i class="bi bi-envelope me-1"></i> support@aiadvisor.local
+                    </p>
+                    <p class="small mb-0" style="color: #94a3b8;">
+                        <i class="bi bi-geo-alt me-1"></i> Navi Mumbai, Maharashtra
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        addMessage(msg, 'user');
+        input.value = '';
+        input.disabled = true;
+        sendBtn.disabled = true;
+
+        const typingId = addTypingIndicator();
+
+        fetch('/api/chat/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: msg})
+        })
+        .then(r => r.json())
+        .then(data => {
+            removeElement(typingId);
+            addMessage(data.reply || 'No response received from AI service.', 'bot');
+        })
+        .catch(() => {
+            removeElement(typingId);
+            addMessage('Unable to reach the live AI service right now. Please check your connection and GEMINI_API_KEY.', 'bot');
+        })
+        .finally(() => {
+            input.disabled = false;
+            sendBtn.disabled = false;
+            input.focus();
+        });
+    }
+
+    function askQuestion(q) {
+        document.getElementById('userInput').value = q;
+        sendMessage();
+    }
+
+    function addTypingIndicator() {
+        const container = document.getElementById('chatMessages');
+        const id = 'typing-' + Date.now();
+        const div = document.createElement('div');
+        div.className = 'chat-row bot';
+        div.id = id;
+        div.innerHTML = '<div class="chat-bubble text-secondary"><i class="bi bi-three-dots me-1"></i> Searching live specs &amp; prices...</div>';
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        return id;
+    }
+
+    function removeElement(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    }
+
+    function addMessage(text, sender) {
+        const container = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = 'chat-row ' + sender;
+
+        const now = new Date();
+        const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+        const label = sender === 'user' ? 'You' : 'AI Advisor';
+        const formatted = escapeHtml(text).replace(/\n/g, '<br>');
+
+        div.innerHTML = '<div class="chat-bubble">' + formatted +
+                        '<div class="chat-meta">' + label + ' &bull; ' + time + '</div></div>';
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+    </script>
+</body>
+</html>

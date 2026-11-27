@@ -1,0 +1,258 @@
+{% load static %}
+{% load advisor_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accessories Setup — AI Advisor & Mobile Setup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg py-2">
+            <div class="container">
+                <a href="{% url 'home' %}" class="brand-logo">
+                    <span class="logo-badge"><i class="bi bi-cpu-fill"></i></span>
+                    <span>AI Advisor & <span class="highlight">Mobile Setup</span></span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
+                        <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+                        <li class="nav-item"><a href="{% url 'recommendation' %}" class="nav-link">Mobile Recommendation</a></li>
+                        <li class="nav-item"><a href="{% url 'accessories' %}" class="nav-link active">Accessories</a></li>
+                        <li class="nav-item"><a href="{% url 'ai_agent' %}" class="nav-link">AI Mobile Agent</a></li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item ms-lg-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{% url 'logout' %}" class="nav-link text-danger">Logout</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item ms-lg-2"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                            <li class="nav-item"><a href="{% url 'signup' %}" class="btn-main py-2 px-3">Get Started</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+
+        <!-- Hero Banner -->
+        <section class="hero-section text-start p-4 p-md-5 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="hero-tag mb-2">Smart Accessory Planner</span>
+                    <h1 class="h2 fw-bold mb-1">
+                        Complete Setup for {% if mobile_name %}{{ mobile_name }}{% else %}Your Smartphone{% endif %}
+                    </h1>
+                    <p class="subtitle ms-0 mb-0">
+                        We automatically fit the most useful accessories into the budget left over after your phone purchase.
+                    </p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'recommendation' %}" class="btn-outline">
+                        <i class="bi bi-arrow-left"></i> Change Phone
+                    </a>
+                    <a href="{% url 'ai_agent' %}" class="btn-main">
+                        <i class="bi bi-chat-dots"></i> Ask AI Agent
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 1: Clear Budget Overview Strip -->
+        <section class="clean-card p-4 mb-4" style="border-top-color: var(--indigo);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0">Your Budget Split</h2>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                    Money Saved: ₹{% if summary %}{{ summary.savings|format_inr }}{% else %}0{% endif %}
+                </span>
+            </div>
+
+            <!-- Visual Progress Bar -->
+            <div class="budget-split-bar mb-3" id="budgetBar"
+                 data-total="{% if summary %}{{ summary.total_budget }}{% else %}0{% endif %}"
+                 data-phone="{% if summary %}{{ summary.mobile_price }}{% else %}0{% endif %}"
+                 data-acc="{% if summary %}{{ summary.accessories_total }}{% else %}0{% endif %}">
+                <div class="bar-phone" id="barPhone"></div>
+                <div class="bar-acc" id="barAcc"></div>
+                <div class="bar-save" id="barSave"></div>
+            </div>
+
+            <!-- 4 Clean Metric Cards -->
+            <div class="row row-cols-2 row-cols-md-4 g-3">
+                <div class="col">
+                    <div class="p-3 rounded-3 bg-light border text-center h-100">
+                        <div class="small text-secondary fw-semibold mb-1">Total Budget</div>
+                        <div class="fs-5 fw-bold text-dark">₹{% if summary %}{{ summary.total_budget|format_inr }}{% else %}0{% endif %}</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="p-3 rounded-3 bg-light border text-center h-100">
+                        <div class="small text-primary fw-semibold mb-1"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Phone Cost</div>
+                        <div class="fs-5 fw-bold text-primary">₹{% if summary %}{{ summary.mobile_price|format_inr }}{% else %}0{% endif %}</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="p-3 rounded-3 bg-light border text-center h-100">
+                        <div class="small text-info fw-semibold mb-1"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Accessories Cost</div>
+                        <div class="fs-5 fw-bold text-dark">₹{% if summary %}{{ summary.accessories_total|format_inr }}{% else %}0{% endif %}</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="p-3 rounded-3 text-center h-100" style="background: #ecfdf5; border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <div class="small text-success fw-semibold mb-1"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Money Saved</div>
+                        <div class="fs-5 fw-bold text-success">₹{% if summary %}{{ summary.savings|format_inr }}{% else %}0{% endif %}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Recommended Accessories Cards -->
+        <section class="mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-0">Recommended Accessories</h2>
+                    <span class="small text-secondary">Items selected within your ₹{{ remaining_budget|format_inr }} remaining balance</span>
+                </div>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                    {{ accessories|length }} item{{ accessories|length|pluralize }} included
+                </span>
+            </div>
+
+            {% if accessories %}
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+                    {% for item in accessories %}
+                    <div class="col">
+                        <div class="acc-item-card h-100 d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="icon-box mb-0 flex-shrink-0" style="width: 42px; height: 42px; font-size: 1.1rem; background: linear-gradient(135deg, var(--emerald), #06b6d4);">
+                                    <i class="bi bi-bag-check"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ item.name }}</div>
+                                    <span class="badge bg-light text-secondary border mt-1">{{ item.category }}</span>
+                                </div>
+                            </div>
+                            <div class="fw-bold text-success fs-5 text-end">₹{{ item.price|format_inr }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="clean-card text-center py-4" style="border-top-color: var(--amber);">
+                    <div class="icon-box mx-auto mb-3" style="background: linear-gradient(135deg, var(--amber), var(--rose));">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <h3 class="h5 fw-bold">No Accessories Fit in Remaining Budget</h3>
+                    <p class="text-secondary small mx-auto mb-3" style="max-width: 440px;">
+                        Your remaining balance is ₹{{ remaining_budget|format_inr }}. Select a slightly lower-priced phone on the Mobile Recommendation page to leave room for accessories.
+                    </p>
+                    <a href="{% url 'recommendation' %}" class="btn-main">Pick a Lower-Priced Phone</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Step 3: Clean Receipt Summary -->
+        <section class="clean-card p-4 mb-4" style="border-top-color: var(--emerald);">
+            <h2 class="h5 fw-bold mb-3">Final Cost Summary</h2>
+
+            <div class="mb-3">
+                <div class="receipt-row">
+                    <div>
+                        <span class="fw-bold text-dark">{% if mobile_name %}{{ mobile_name }}{% else %}Selected Smartphone{% endif %}</span>
+                        <span class="badge bg-light text-secondary border ms-2">Phone</span>
+                    </div>
+                    <span class="fw-bold">₹{% if summary %}{{ summary.mobile_price|format_inr }}{% else %}0{% endif %}</span>
+                </div>
+
+                {% for item in accessories %}
+                <div class="receipt-row">
+                    <div>
+                        <span class="text-dark">{{ item.name }}</span>
+                        <span class="small text-secondary ms-2">({{ item.category }})</span>
+                    </div>
+                    <span class="fw-semibold">₹{{ item.price|format_inr }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="receipt-row pt-3">
+                    <span class="fw-bold text-primary">Total Spent (Phone + {{ accessories|length }} Accessories)</span>
+                    <span class="fw-bold text-primary fs-5">₹{% if summary %}{{ summary.total_spent|format_inr }}{% else %}0{% endif %}</span>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: #ecfdf5; border: 1px solid rgba(16, 185, 129, 0.25);">
+                <span class="fw-bold text-success">Money Remaining from ₹{% if summary %}{{ summary.total_budget|format_inr }}{% else %}0{% endif %} Budget</span>
+                <span class="fw-bold text-success fs-5">+ ₹{% if summary %}{{ summary.savings|format_inr }}{% else %}0{% endif %}</span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mt-4">
+                <a href="{% url 'recommendation' %}" class="btn btn-white bg-white text-dark border fw-semibold px-4 py-2 rounded-3">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Phones
+                </a>
+                <a href="{% url 'ai_agent' %}" class="btn-main">
+                    Ask AI Agent <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (About & Contact Only) -->
+    <footer class="site-footer mt-auto">
+        <div class="container">
+            <div class="row g-4 text-start align-items-start">
+                <div class="col-md-7">
+                    <div class="fw-bold text-white mb-1">AI Advisor & Mobile Setup</div>
+                    <p class="small mb-0" style="color: #cbd5e1; max-width: 520px;">
+                        An intelligent smartphone and accessory recommendation platform designed to help users match the best hardware to their budget and workload.
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end">
+                    <div class="fw-bold text-white mb-1">Contact</div>
+                    <p class="small mb-1" style="color: #cbd5e1;">
+                        <i class="bi bi-envelope me-1"></i> support@aiadvisor.local
+                    </p>
+                    <p class="small mb-0" style="color: #94a3b8;">
+                        <i class="bi bi-geo-alt me-1"></i> Navi Mumbai, Maharashtra
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    const bar = document.getElementById('budgetBar');
+    if (bar) {
+        const total = parseFloat(bar.dataset.total) || 0;
+        const phone = parseFloat(bar.dataset.phone) || 0;
+        const acc = parseFloat(bar.dataset.acc) || 0;
+        if (total > 0) {
+            const phonePct = Math.min(100, (phone / total) * 100);
+            const accPct = Math.min(100 - phonePct, (acc / total) * 100);
+            const savePct = Math.max(0, 100 - phonePct - accPct);
+            document.getElementById('barPhone').style.width = phonePct + '%';
+            document.getElementById('barAcc').style.width = accPct + '%';
+            document.getElementById('barSave').style.width = savePct + '%';
+        }
+    }
+    </script>
+</body>
+</html>
